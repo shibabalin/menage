@@ -674,7 +674,7 @@ canvas.chart { width: 100% !important; height: 100% !important; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🏠 Ménage <span style="font-size:0.6rem;color:var(--muted);font-weight:400;">v6</span></div>
+    <div class="header-title">🏠 Ménage <span style="font-size:0.6rem;color:var(--muted);font-weight:400;">v7</span></div>
     <div class="header-clock" id="clock"></div>
   </div>
   <div class="header-summary" id="summary-text">Chargement…</div>
@@ -797,6 +797,14 @@ canvas.chart { width: 100% !important; height: 100% !important; }
 </div>
 
 <script>
+// ─── Diagnostic temporaire (à retirer une fois le bug trouvé) ─────────────────
+window.addEventListener('error', function(e) {
+  var b = document.createElement('div');
+  b.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#c94040;color:#fff;padding:12px;font-size:13px;z-index:99999;text-align:center;word-break:break-word;';
+  b.textContent = '⚠️ ERREUR: ' + e.message + ' (ligne ' + e.lineno + ':' + e.colno + ')';
+  document.body.appendChild(b);
+});
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 var TASK_ICONS = ['🧹','🧺','🪣','🧴','🪥','🧽','🫧','🪟','🚿','🛁','🚽','🍽️','🥘','🫙','🪴','🛏️','👕','📦','💡','🔧'];
 var ROOM_ICONS = ['🛋️','🍳','🛁','🛏️','🧹','🚪','🌿','🏠','🪴','📦'];
@@ -1072,7 +1080,12 @@ function makeCard(task, roomId, showRoom) {
     '<div class="progress-bar"><div class="progress-fill" style="transform:scaleX('+p+');background:'+color+'"></div></div>';
 
   card.onclick = function(){ openEditModal(task.id); };
-  card.querySelector('.check-btn').onclick = function(e){ e.stopPropagation(); markDone(task.id); };
+  var checkBtnEl = card.querySelector('.check-btn');
+  checkBtnEl.onclick = function(e){
+    e.stopPropagation();
+    checkBtnEl.style.borderColor = '#2255ff'; // repère visuel temporaire : confirme que le tap est bien reçu
+    markDone(task.id);
+  };
   return card;
 }
 
