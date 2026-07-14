@@ -1047,6 +1047,18 @@ function renderSingleRoom(el, roomId) {
   el.appendChild(addBtn);
 }
 
+// Détection de tap fiable (remplace 'click', peu fiable sur certains vieux écrans tactiles
+// quand le doigt bouge légèrement pendant l'appui).
+function onTap(el, fn) {
+  var sx=0, sy=0, tracking=false;
+  el.addEventListener('pointerdown', function(e){ sx=e.clientX; sy=e.clientY; tracking=true; }, {passive:true});
+  el.addEventListener('pointerup', function(e){
+    if(!tracking) return; tracking=false;
+    if(Math.abs(e.clientX-sx)<14 && Math.abs(e.clientY-sy)<14) fn(e);
+  }, {passive:true});
+  el.addEventListener('pointercancel', function(){ tracking=false; }, {passive:true});
+}
+
 function makeCard(task, roomId, showRoom) {
   var p = getProgress(task);
   var color = urgencyColor(p);
@@ -1071,8 +1083,8 @@ function makeCard(task, roomId, showRoom) {
     '<button class="check-btn" title="Marquer comme fait">✓</button>' +
     '<div class="progress-bar"><div class="progress-fill" style="transform:scaleX('+p+');background:'+color+'"></div></div>';
 
-  card.addEventListener('click', function(){ openEditModal(task.id); });
-  card.querySelector('.check-btn').addEventListener('click', function(e){ e.stopPropagation(); markDone(task.id); });
+  onTap(card, function(){ openEditModal(task.id); });
+  onTap(card.querySelector('.check-btn'), function(e){ e.stopPropagation(); markDone(task.id); });
   return card;
 }
 
