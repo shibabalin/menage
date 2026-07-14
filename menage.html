@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🏠 Ménage</title>
+<style>
+/* ── Reset & variables ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:       #f7f3ed;
+  --surface:  #fffdf9;
+  --surface2: #f2ede4;
+  --border:   #e4ddd0;
+  --text:     #2d2416;
+  --muted:    #9c8e7a;
+  --green:    #5a9e6f;
+  --yellow:   #d4a017;
+  --orange:   #c96a1a;
+  --red:      #c94040;
+  --accent:   #7b5e3a;
+  --accent2:  #a07849;
+  --radius:   18px;
+  --tap:      68px; /* minimum touch target, agrandi pour tablette */
+}
+
+body {
+  font-family: -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 32px;
+  font-size: 17px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* ── Header ── */
+header {
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  padding: 16px 20px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.header-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+}
+.header-clock {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  background: var(--surface2);
+  padding: 6px 18px;
+  border-radius: 30px;
+  border: 1.5px solid var(--border);
+}
+.header-summary {
+  font-size: 0.95rem;
+  color: var(--muted);
+  padding-left: 2px;
+}
+
+/* ── Nav tabs ── */
+.nav-tabs {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+}
+.nav-tab {
+  flex: 1;
+  height: var(--tap);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.nav-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 700;
+  background: linear-gradient(to bottom, transparent, var(--surface2));
+}
+
+/* ── Room tabs ── */
+.rooms-wrap {
+  background: var(--surface);
+  border-bottom: 1.5px solid var(--border);
+  padding: 12px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  display: flex;
+  gap: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+.rooms-wrap::-webkit-scrollbar { display: none; }
+.room-tab {
+  flex-shrink: 0;
+  height: 56px;
+  padding: 0 22px;
+  border-radius: 28px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  font-size: 1.02rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--muted);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.room-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(123,94,58,0.3);
+}
+
+/* ── Room with edit wrap ── */
+.room-btn-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.room-tab-inner {
+  padding-right: 36px !important;
+}
+.room-edit-btn {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  padding: 6px;
+  border-radius: 8px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  line-height: 1;
+  color: var(--muted);
+}
+.room-tab.active ~ .room-edit-btn,
+.room-edit-btn.visible {
+  opacity: 0.8;
+  color: #fff;
+}
+
+/* ── Add buttons ── */
+.add-room-btn, .add-task-btn {
+  background: none;
+  border: 2px dashed var(--border);
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 1rem;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.add-room-btn {
+  height: 56px;
+  padding: 0 22px;
+  border-radius: 28px;
+  flex-shrink: 0;
+}
+.add-task-btn {
+  width: 100%;
+  height: var(--tap);
+  padding: 0 20px;
+  border-radius: var(--radius);
+  justify-content: center;
+  font-size: 1.08rem;
+  margin-top: 10px;
+}
+.add-room-btn:active, .add-task-btn:active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface2);
+}
+
+/* ── Content ── */
+.content { padding: 0 14px; }
+.section-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 20px 0 10px;
+  padding-left: 4px;
+}
+.tasks { display: flex; flex-direction: column; gap: 12px; }
+
+/* ── Task card ── */
+.task-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  min-height: var(--tap);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  transition: transform 0.1s, box-shadow 0.1s;
+  contain: layout style;
+}
+.task-card:active { transform: scale(0.985); box-shadow: 0 0 0 rgba(0,0,0,0); }
+.task-card.done { opacity: 0.4; }
+.task-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--bar-color, var(--border));
+}
+.task-icon {
+  font-size: 1.9rem;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: var(--surface2);
+  flex-shrink: 0;
+}
+.task-info { flex: 1; min-width: 0; }
+.task-name {
+  font-size: 1.12rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.task-meta {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-top: 4px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.task-room-badge {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* ── Urgency chip ── */
+.urgency-chip {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 20px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.urgency-chip.ok     { background: #e8f5ed; color: var(--green); }
+.urgency-chip.soon   { background: #fef9e4; color: var(--yellow); }
+.urgency-chip.urgent { background: #fef0e4; color: var(--orange); }
+.urgency-chip.todo   { background: #fde8e8; color: var(--red); }
+
+/* ── Progress bar ── */
+.progress-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 5px;
+  background: var(--border);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 0 2px 2px 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.5s ease;
+}
+
+/* ── Check button ── */
+.check-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2.5px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s, color 0.15s;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.check-btn:active { transform: scale(0.9); }
+.task-card.done .check-btn {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.empty-state .big-emoji { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+
+/* ── Modals ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(45,36,22,0.45);
+  z-index: 200;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  padding: 10px 20px 36px;
+  width: 100%;
+  max-width: 520px;
+  animation: slideUp 0.22s ease;
+  max-height: 92vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-handle {
+  width: 40px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 10px auto 20px;
+}
+@keyframes slideUp {
+  from { transform: translateY(50px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.modal h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--accent);
+}
+
+/* Edit header */
+.edit-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.edit-modal-icon {
+  font-size: 2.1rem;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+}
+.edit-modal-title { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+.edit-modal-subtitle { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+
+/* Fields */
+.field-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+  margin-top: 16px;
+  display: block;
+}
+.modal input, .modal select {
+  width: 100%;
+  height: var(--tap);
+  padding: 0 16px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+.modal input:focus, .modal select:focus { border-color: var(--accent); }
+
+/* Icon picker */
+.icon-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.icon-option {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s, border-color 0.12s, background 0.12s, box-shadow 0.12s;
+}
+.icon-option.selected {
+  border-color: var(--accent);
+  background: rgba(123,94,58,0.12);
+  box-shadow: 0 0 0 3px rgba(123,94,58,0.15);
+}
+.icon-option:active { transform: scale(0.9); }
+
+/* Buttons */
+.modal-actions { display: flex; gap: 12px; margin-top: 20px; }
+.btn-cancel {
+  flex: 1;
+  height: var(--tap);
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 500;
+}
+.btn-save {
+  flex: 2;
+  height: var(--tap);
+  border-radius: 14px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(123,94,58,0.3);
+  transition: opacity 0.15s;
+}
+.btn-save:active { opacity: 0.85; }
+.btn-cancel:active { background: var(--border); }
+
+.modal-divider {
+  border: none;
+  border-top: 1.5px solid var(--border);
+  margin: 20px 0 16px;
+}
+.btn-delete {
+  width: 100%;
+  height: var(--tap);
+  border-radius: 14px;
+  border: 2px solid #fca5a5;
+  background: #fff5f5;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--red);
+  transition: all 0.15s;
+}
+.btn-delete:active { background: #fee2e2; border-color: var(--red); }
+
+/* Inline confirm */
+.inline-confirm {
+  margin-top: 12px;
+  background: #fff5f5;
+  border: 2px solid #fca5a5;
+  border-radius: 14px;
+  padding: 14px 16px;
+  animation: slideUp 0.15s ease;
+}
+.inline-confirm-msg {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--red);
+  margin-bottom: 12px;
+}
+.inline-confirm-btns { display: flex; gap: 10px; }
+.inline-confirm-cancel {
+  flex: 1;
+  height: 48px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 500;
+}
+.inline-confirm-ok {
+  flex: 1;
+  height: 48px;
+  border-radius: 12px;
+  border: none;
+  background: var(--red);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Suivi tab ── */
+.suivi-content { padding: 0 16px 24px; }
+.suivi-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 12px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  contain: layout style;
+}
+.stat-value {
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.chart-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.chart-title span { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+.chart-wrap { position: relative; height: 190px; contain: layout style; }
+canvas.chart { width: 100% !important; height: 100% !important; }
+
+.history-day-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 18px 0 8px;
+  padding-left: 2px;
+}
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+.history-item {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  contain: layout style;
+}
+.history-item-icon { font-size: 1.5rem; flex-shrink: 0; }
+.history-item-info { flex: 1; min-width: 0; }
+.history-item-name {
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.history-item-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+.history-item-time {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent2);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.history-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.history-empty span { font-size: 2rem; display: block; margin-bottom: 10px; }
+
+/* ── Tablette / grand écran ── */
+@media (min-width: 720px) {
+  .content, .suivi-content { max-width: 1000px; margin: 0 auto; padding: 0 22px 24px; }
+  .rooms-wrap { padding: 14px 22px; }
+  .tasks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .suivi-stats { max-width: 1000px; margin: 18px auto; }
+  .modal-overlay { align-items: center; padding: 20px; }
+  .modal { border-radius: 24px; max-width: 580px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="header-title">🏠 Ménage</div>
+    <div class="header-clock" id="clock"></div>
+  </div>
+  <div class="header-summary" id="summary-text">Chargement…</div>
+</header>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" id="nav-tasks" onclick="switchNav('tasks')">🧹 Tâches</button>
+  <button class="nav-tab" id="nav-suivi" onclick="switchNav('suivi')">📊 Suivi</button>
+</div>
+
+<!-- TASKS VIEW -->
+<div id="view-tasks">
+  <div class="rooms-wrap" id="rooms-tabs"></div>
+  <div class="content" id="main-content"></div>
+</div>
+
+<!-- SUIVI VIEW -->
+<div id="view-suivi" style="display:none">
+  <div class="suivi-content" id="suivi-content"></div>
+</div>
+
+<!-- Modal ajout tâche -->
+<div class="modal-overlay" id="modal-task">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Nouvelle tâche</h2>
+    <span class="field-label">Icône</span>
+    <div class="icon-picker" id="icon-picker"></div>
+    <span class="field-label">Nom</span>
+    <input type="text" id="task-name-input" placeholder="Nom de la tâche…" maxlength="40">
+    <span class="field-label">Fréquence</span>
+    <select id="task-freq-input">
+      <option value="1">Chaque jour</option>
+      <option value="2">Tous les 2 jours</option>
+      <option value="3">Tous les 3 jours</option>
+      <option value="7" selected>Chaque semaine</option>
+      <option value="14">Toutes les 2 semaines</option>
+      <option value="30">Chaque mois</option>
+      <option value="90">Tous les 3 mois</option>
+    </select>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-task')">Annuler</button>
+      <button class="btn-save" onclick="saveTask()">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal ajout pièce -->
+<div class="modal-overlay" id="modal-room">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Nouvelle pièce</h2>
+    <span class="field-label">Icône</span>
+    <div class="icon-picker" id="room-icon-picker"></div>
+    <span class="field-label">Nom</span>
+    <input type="text" id="room-name-input" placeholder="Nom de la pièce…" maxlength="30">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-room')">Annuler</button>
+      <button class="btn-save" onclick="saveRoom()">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal édition tâche -->
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="edit-modal-header">
+      <div class="edit-modal-icon" id="edit-icon-display">🧹</div>
+      <div>
+        <div class="edit-modal-title">Modifier la tâche</div>
+        <div class="edit-modal-subtitle" id="edit-room-label"></div>
+      </div>
+    </div>
+    <span class="field-label">Icône</span>
+    <div class="icon-picker" id="edit-icon-picker"></div>
+    <span class="field-label">Nom</span>
+    <input type="text" id="edit-name-input" placeholder="Nom de la tâche…" maxlength="40">
+    <span class="field-label">Fréquence</span>
+    <select id="edit-freq-input">
+      <option value="1">Chaque jour</option>
+      <option value="2">Tous les 2 jours</option>
+      <option value="3">Tous les 3 jours</option>
+      <option value="7">Chaque semaine</option>
+      <option value="14">Toutes les 2 semaines</option>
+      <option value="30">Chaque mois</option>
+      <option value="90">Tous les 3 mois</option>
+    </select>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-edit')">Annuler</button>
+      <button class="btn-save" onclick="saveEdit()">Enregistrer</button>
+    </div>
+    <hr class="modal-divider">
+    <button class="btn-delete" onclick="deleteTask()">🗑️ Supprimer cette tâche</button>
+  </div>
+</div>
+
+<!-- Modal édition pièce -->
+<div class="modal-overlay" id="modal-edit-room">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="edit-modal-header">
+      <div class="edit-modal-icon" id="edit-room-icon-display">🛋️</div>
+      <div>
+        <div class="edit-modal-title">Modifier la pièce</div>
+        <div class="edit-modal-subtitle" id="edit-room-task-count"></div>
+      </div>
+    </div>
+    <span class="field-label">Icône</span>
+    <div class="icon-picker" id="edit-room-icon-picker"></div>
+    <span class="field-label">Nom</span>
+    <input type="text" id="edit-room-name-input" placeholder="Nom de la pièce…" maxlength="30">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-edit-room')">Annuler</button>
+      <button class="btn-save" onclick="saveRoomEdit()">Enregistrer</button>
+    </div>
+    <hr class="modal-divider">
+    <button class="btn-delete" onclick="deleteRoom()">🗑️ Supprimer cette pièce</button>
+  </div>
+</div>
+
+<script>
+// ─── Constants ────────────────────────────────────────────────────────────────
+var TASK_ICONS = ['🧹','🧺','🪣','🧴','🪥','🧽','🫧','🪟','🚿','🛁','🚽','🍽️','🥘','🫙','🪴','🛏️','👕','📦','💡','🔧'];
+var ROOM_ICONS = ['🛋️','🍳','🛁','🛏️','🧹','🚪','🌿','🏠','🪴','📦'];
+var ALL_ROOM_ID = '__all__';
+
+function daysAgo(n) {
+  var d = new Date(); d.setDate(d.getDate() - n); return d.getTime();
+}
+
+var DEFAULT_ROOMS = [
+  { id: 'salon',   name: 'Salon',         icon: '🛋️' },
+  { id: 'cuisine', name: 'Cuisine',       icon: '🍳' },
+  { id: 'sdb',     name: 'Salle de bain', icon: '🛁' },
+  { id: 'chambre', name: 'Chambre',       icon: '🛏️' },
+];
+
+var DEFAULT_TASKS = {
+  salon:   [
+    { id: 't1',  icon: '🧹', name: "Passer l'aspirateur", freqDays: 7,  lastDone: daysAgo(5)  },
+    { id: 't2',  icon: '🪟', name: 'Nettoyer les vitres',  freqDays: 30, lastDone: daysAgo(22) },
+    { id: 't3',  icon: '🧽', name: 'Dépoussiérer',          freqDays: 14, lastDone: daysAgo(3)  },
+    { id: 't4',  icon: '🪴', name: 'Arroser les plantes',   freqDays: 3,  lastDone: daysAgo(2)  },
+  ],
+  cuisine: [
+    { id: 't5',  icon: '🍽️', name: 'Faire la vaisselle',  freqDays: 1,  lastDone: daysAgo(1)  },
+    { id: 't6',  icon: '🧽', name: 'Nettoyer les plans',   freqDays: 2,  lastDone: daysAgo(3)  },
+    { id: 't7',  icon: '🥘', name: 'Nettoyer la plaque',   freqDays: 7,  lastDone: daysAgo(10) },
+    { id: 't8',  icon: '🫙', name: 'Vider les poubelles',  freqDays: 3,  lastDone: daysAgo(4)  },
+    { id: 't9',  icon: '🧴', name: 'Nettoyer le frigo',    freqDays: 30, lastDone: daysAgo(28) },
+  ],
+  sdb: [
+    { id: 't10', icon: '🚿', name: 'Nettoyer la douche',     freqDays: 7,  lastDone: daysAgo(8)  },
+    { id: 't11', icon: '🚽', name: 'Nettoyer les WC',        freqDays: 7,  lastDone: daysAgo(5)  },
+    { id: 't12', icon: '🪥', name: 'Nettoyer le lavabo',     freqDays: 3,  lastDone: daysAgo(1)  },
+    { id: 't13', icon: '🧺', name: 'Changer les serviettes', freqDays: 14, lastDone: daysAgo(12) },
+  ],
+  chambre: [
+    { id: 't14', icon: '🛏️', name: 'Faire le lit',         freqDays: 1,  lastDone: daysAgo(0)  },
+    { id: 't15', icon: '🧹', name: "Passer l'aspirateur",   freqDays: 7,  lastDone: daysAgo(6)  },
+    { id: 't16', icon: '👕', name: 'Ranger les vêtements',  freqDays: 3,  lastDone: daysAgo(4)  },
+    { id: 't17', icon: '📦', name: 'Changer les draps',     freqDays: 14, lastDone: daysAgo(9)  },
+  ],
+};
+
+function buildDefaultHistory() {
+  var h = [];
+  var allTasks = [];
+  Object.values(DEFAULT_TASKS).forEach(function(l){ l.forEach(function(t){ allTasks.push(t); }); });
+  var seeds = [
+    {taskId:'t1',daysBack:5,hour:10},{taskId:'t1',daysBack:12,hour:9},
+    {taskId:'t2',daysBack:22,hour:14},{taskId:'t3',daysBack:3,hour:11},
+    {taskId:'t3',daysBack:17,hour:16},{taskId:'t4',daysBack:2,hour:8},
+    {taskId:'t4',daysBack:5,hour:8},{taskId:'t4',daysBack:8,hour:9},
+    {taskId:'t5',daysBack:1,hour:19},{taskId:'t5',daysBack:2,hour:20},
+    {taskId:'t5',daysBack:3,hour:18},{taskId:'t5',daysBack:4,hour:19},
+    {taskId:'t6',daysBack:3,hour:17},{taskId:'t6',daysBack:5,hour:16},
+    {taskId:'t7',daysBack:10,hour:11},{taskId:'t8',daysBack:4,hour:20},
+    {taskId:'t8',daysBack:7,hour:21},{taskId:'t9',daysBack:28,hour:10},
+    {taskId:'t10',daysBack:8,hour:9},{taskId:'t11',daysBack:5,hour:9},
+    {taskId:'t12',daysBack:1,hour:8},{taskId:'t12',daysBack:4,hour:8},
+    {taskId:'t13',daysBack:12,hour:10},{taskId:'t15',daysBack:6,hour:10},
+    {taskId:'t16',daysBack:4,hour:18},{taskId:'t17',daysBack:9,hour:11},
+  ];
+  seeds.forEach(function(s) {
+    var task = allTasks.find(function(t){ return t.id===s.taskId; });
+    if (!task) return;
+    var roomId = null;
+    Object.entries(DEFAULT_TASKS).forEach(function(e){ if(e[1].some(function(t){return t.id===s.taskId;})) roomId=e[0]; });
+    var d = new Date(); d.setDate(d.getDate()-s.daysBack); d.setHours(s.hour, Math.floor(Math.random()*60), 0, 0);
+    h.push({ taskId:s.taskId, taskName:task.name, taskIcon:task.icon, roomId:roomId, ts:d.getTime() });
+  });
+  return h.sort(function(a,b){ return b.ts-a.ts; });
+}
+
+// ─── State ────────────────────────────────────────────────────────────────────
+var rooms   = JSON.parse(localStorage.getItem('mg_rooms')   || 'null') || DEFAULT_ROOMS;
+var tasks   = JSON.parse(localStorage.getItem('mg_tasks')   || 'null') || DEFAULT_TASKS;
+var history = JSON.parse(localStorage.getItem('mg_history') || 'null') || buildDefaultHistory();
+var activeRoom      = ALL_ROOM_ID;
+var activeNav       = 'tasks';
+var selectedTaskIcon = TASK_ICONS[0];
+var selectedRoomIcon = ROOM_ICONS[0];
+var editingTaskId   = null;
+var editingTaskIcon = TASK_ICONS[0];
+var editingRoomId   = null;
+var editingRoomIcon = ROOM_ICONS[0];
+
+function save() {
+  localStorage.setItem('mg_rooms',   JSON.stringify(rooms));
+  localStorage.setItem('mg_tasks',   JSON.stringify(tasks));
+  localStorage.setItem('mg_history', JSON.stringify(history));
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function getProgress(task) {
+  return Math.min(1, (Date.now() - task.lastDone) / (task.freqDays * 86400000));
+}
+function urgencyColor(p) {
+  return p < 0.5 ? 'var(--green)' : p < 0.75 ? 'var(--yellow)' : p < 1 ? 'var(--orange)' : 'var(--red)';
+}
+function urgencyClass(p) {
+  return p < 0.5 ? 'ok' : p < 0.75 ? 'soon' : p < 1 ? 'urgent' : 'todo';
+}
+function urgencyLabel(p) {
+  return p < 0.5 ? '✓ OK' : p < 0.75 ? '⏳ Bientôt' : p < 1 ? '⚠️ Urgent' : '🔴 À faire !';
+}
+function freqLabel(d) {
+  var map = {1:'Chaque jour',2:'Tous les 2 j',3:'Tous les 3 j',7:'Chaque semaine',14:'2 semaines',30:'Chaque mois',90:'3 mois'};
+  return map[d] || (d + ' jours');
+}
+function getRoomName(id) { var r=rooms.find(function(r){return r.id===id;}); return r?r.name:''; }
+function getRoomIcon(id) { var r=rooms.find(function(r){return r.id===id;}); return r?r.icon:''; }
+function findTaskRoom(tid) {
+  var found=null;
+  Object.entries(tasks).forEach(function(e){ if(e[1].find(function(t){return t.id===tid;})) found=e[0]; });
+  return found;
+}
+function findTask(tid) {
+  var found=null;
+  Object.values(tasks).forEach(function(l){ var t=l.find(function(x){return x.id===tid;}); if(t) found=t; });
+  return found;
+}
+function fmtTime(ts) {
+  var d=new Date(ts);
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function fmtDate(ts) {
+  var d=new Date(ts), now=new Date();
+  var diff=Math.floor((now-d)/86400000);
+  if(diff===0) return "Aujourd'hui";
+  if(diff===1) return 'Hier';
+  if(diff<7) return 'Il y a '+diff+' jours';
+  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+}
+function dayKey(ts) {
+  var d=new Date(ts);
+  return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+}
+
+// ─── Navigation ───────────────────────────────────────────────────────────────
+function switchNav(tab) {
+  activeNav = tab;
+  document.getElementById('view-tasks').style.display = tab==='tasks' ? '' : 'none';
+  document.getElementById('view-suivi').style.display = tab==='suivi' ? '' : 'none';
+  document.getElementById('nav-tasks').classList.toggle('active', tab==='tasks');
+  document.getElementById('nav-suivi').classList.toggle('active', tab==='suivi');
+  if(tab==='suivi') renderSuivi();
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function render() {
+  renderTabs(); renderTasks(); renderSummary();
+  if(activeNav==='suivi') renderSuivi();
+}
+
+function renderTabs() {
+  var el = document.getElementById('rooms-tabs');
+  el.innerHTML = '';
+
+  // "Toutes" button
+  var allBtn = document.createElement('button');
+  allBtn.className = 'room-tab' + (activeRoom===ALL_ROOM_ID ? ' active' : '');
+  allBtn.innerHTML = '🏠 Toutes';
+  allBtn.onclick = function(){ activeRoom=ALL_ROOM_ID; render(); };
+  el.appendChild(allBtn);
+
+  // Room buttons
+  rooms.forEach(function(r) {
+    var wrap = document.createElement('div');
+    wrap.className = 'room-btn-wrap';
+
+    var btn = document.createElement('button');
+    var isActive = r.id===activeRoom;
+    btn.className = 'room-tab room-tab-inner' + (isActive ? ' active' : '');
+    btn.innerHTML = r.icon + ' ' + r.name;
+    btn.onclick = function(){ activeRoom=r.id; render(); };
+
+    var pencil = document.createElement('button');
+    pencil.className = 'room-edit-btn' + (isActive ? ' visible' : '');
+    pencil.innerHTML = '✏️';
+    pencil.title = 'Modifier';
+    pencil.onclick = function(e){ e.stopPropagation(); openRoomEditModal(r.id); };
+
+    wrap.appendChild(btn);
+    wrap.appendChild(pencil);
+    el.appendChild(wrap);
+  });
+
+  // Add room button
+  var add = document.createElement('button');
+  add.className = 'add-room-btn';
+  add.innerHTML = '＋ Pièce';
+  add.onclick = function(){ openRoomModal(); };
+  el.appendChild(add);
+}
+
+function renderTasks() {
+  var el = document.getElementById('main-content');
+  el.innerHTML = '';
+  if(activeRoom===ALL_ROOM_ID) renderAllRooms(el);
+  else renderSingleRoom(el, activeRoom);
+}
+
+function renderAllRooms(el) {
+  var all = [];
+  Object.entries(tasks).forEach(function(e){ e[1].forEach(function(t){ all.push({task:t, roomId:e[0]}); }); });
+  all.sort(function(a,b){ return getProgress(b.task)-getProgress(a.task); });
+  if(!all.length) { el.innerHTML='<div class="empty-state"><span class="big-emoji">🏠</span>Aucune tâche pour le moment.</div>'; return; }
+  var urgent = all.filter(function(x){ return getProgress(x.task)>=0.75; });
+  var ok     = all.filter(function(x){ return getProgress(x.task)<0.75; });
+  if(urgent.length) {
+    var lbl=document.createElement('div'); lbl.className='section-title'; lbl.textContent='⚠️ À traiter en priorité'; el.appendChild(lbl);
+    var w=document.createElement('div'); w.className='tasks';
+    urgent.forEach(function(x){ w.appendChild(makeCard(x.task, x.roomId, true)); });
+    el.appendChild(w);
+  }
+  if(ok.length) {
+    var lbl2=document.createElement('div'); lbl2.className='section-title'; lbl2.textContent='✅ Sous contrôle'; el.appendChild(lbl2);
+    var w2=document.createElement('div'); w2.className='tasks';
+    ok.forEach(function(x){ w2.appendChild(makeCard(x.task, x.roomId, true)); });
+    el.appendChild(w2);
+  }
+}
+
+function renderSingleRoom(el, roomId) {
+  var roomTasks = tasks[roomId] || [];
+  if(!roomTasks.length) {
+    el.innerHTML='<div class="empty-state"><span class="big-emoji">🏠</span>Aucune tâche pour cette pièce.</div>';
+  } else {
+    var sorted = roomTasks.slice().sort(function(a,b){ return getProgress(b)-getProgress(a); });
+    var urgent = sorted.filter(function(t){ return getProgress(t)>=0.75; });
+    var ok     = sorted.filter(function(t){ return getProgress(t)<0.75; });
+    if(urgent.length) {
+      var lbl=document.createElement('div'); lbl.className='section-title'; lbl.textContent='⚠️ À traiter en priorité'; el.appendChild(lbl);
+      var w=document.createElement('div'); w.className='tasks';
+      urgent.forEach(function(t){ w.appendChild(makeCard(t, roomId, false)); }); el.appendChild(w);
+    }
+    if(ok.length) {
+      var lbl2=document.createElement('div'); lbl2.className='section-title'; lbl2.textContent='✅ Sous contrôle'; el.appendChild(lbl2);
+      var w2=document.createElement('div'); w2.className='tasks';
+      ok.forEach(function(t){ w2.appendChild(makeCard(t, roomId, false)); }); el.appendChild(w2);
+    }
+  }
+  var addBtn = document.createElement('button');
+  addBtn.className = 'add-task-btn';
+  addBtn.innerHTML = '＋ Ajouter une tâche';
+  addBtn.onclick = function(){ openTaskModal(); };
+  el.appendChild(addBtn);
+}
+
+function makeCard(task, roomId, showRoom) {
+  var p = getProgress(task);
+  var color = urgencyColor(p);
+  var cls = urgencyClass(p);
+  var label = urgencyLabel(p);
+  var pct = Math.round(p * 100);
+  var done = task.doneNow;
+
+  var card = document.createElement('div');
+  card.className = 'task-card' + (done ? ' done' : '');
+  card.style.setProperty('--bar-color', color);
+
+  var badge = showRoom ? '<span class="task-room-badge">'+getRoomIcon(roomId)+' '+getRoomName(roomId)+'</span>' : '';
+
+  card.innerHTML =
+    '<div class="task-icon">'+task.icon+'</div>' +
+    '<div class="task-info">' +
+      '<div class="task-name">'+task.name+'</div>' +
+      '<div class="task-meta"><span>'+freqLabel(task.freqDays)+'</span>'+badge+'</div>' +
+    '</div>' +
+    '<span class="urgency-chip '+cls+'">'+(done ? '✓ Fait' : label)+'</span>' +
+    '<button class="check-btn" title="Marquer comme fait">✓</button>' +
+    '<div class="progress-bar"><div class="progress-fill" style="transform:scaleX('+p+');background:'+color+'"></div></div>';
+
+  card.addEventListener('click', function(){ openEditModal(task.id); });
+  card.querySelector('.check-btn').addEventListener('click', function(e){ e.stopPropagation(); markDone(task.id); });
+  return card;
+}
+
+function renderSummary() {
+  var all = [];
+  Object.values(tasks).forEach(function(l){ l.forEach(function(t){ all.push(t); }); });
+  var urgent = all.filter(function(t){ return getProgress(t)>=1; }).length;
+  var total = all.length;
+  var el = document.getElementById('summary-text');
+  if(urgent===0) el.textContent = 'Tout est nickel — '+total+' tâche'+(total>1?'s':'')+' suivie'+(total>1?'s':'');
+  else el.textContent = urgent+' tâche'+(urgent>1?'s':'')+' à faire maintenant · '+total+' au total';
+}
+
+// ─── Actions ──────────────────────────────────────────────────────────────────
+function markDone(taskId) {
+  Object.entries(tasks).forEach(function(e) {
+    var t = e[1].find(function(x){ return x.id===taskId; });
+    if(!t) return;
+    t.lastDone = Date.now();
+    t.doneNow  = true;
+    history.unshift({ taskId:taskId, taskName:t.name, taskIcon:t.icon, roomId:e[0], ts:Date.now() });
+    if(history.length > 500) history.pop();
+    setTimeout(function(){ t.doneNow=false; render(); }, 1000);
+  });
+  save(); render();
+}
+
+// ─── Suivi ────────────────────────────────────────────────────────────────────
+function renderSuivi() {
+  var el = document.getElementById('suivi-content');
+  el.innerHTML = '';
+
+  var now = Date.now();
+  var total = history.length;
+  var todayStart = new Date(); todayStart.setHours(0,0,0,0);
+  var todayCount = history.filter(function(h){ return h.ts>=todayStart.getTime(); }).length;
+  var week7 = history.filter(function(h){ return h.ts>=now-7*86400000; }).length;
+
+  // Stats
+  var statsDiv = document.createElement('div');
+  statsDiv.className = 'suivi-stats';
+  statsDiv.innerHTML =
+    '<div class="stat-card"><div class="stat-value">'+todayCount+'</div><div class="stat-label">Aujourd\'hui</div></div>' +
+    '<div class="stat-card"><div class="stat-value">'+week7+'</div><div class="stat-label">7 derniers jours</div></div>' +
+    '<div class="stat-card"><div class="stat-value">'+total+'</div><div class="stat-label">Total</div></div>';
+  el.appendChild(statsDiv);
+
+  if(total===0) {
+    el.innerHTML += '<div class="history-empty"><span>📊</span>Pas encore de données.<br>Marquez vos premières tâches comme faites !</div>';
+    return;
+  }
+
+  el.appendChild(buildChart());
+
+  var lbl = document.createElement('div');
+  lbl.className = 'section-title'; lbl.style.marginTop='20px';
+  lbl.textContent = '📋 Historique détaillé';
+  el.appendChild(lbl);
+
+  var byDay = {};
+  history.forEach(function(h) {
+    var k = dayKey(h.ts);
+    if(!byDay[k]) byDay[k]=[];
+    byDay[k].push(h);
+  });
+
+  Object.entries(byDay).forEach(function(e) {
+    var key=e[0], items=e[1];
+    var dayDiv = document.createElement('div');
+    var dayLabel = document.createElement('div');
+    dayLabel.className = 'history-day-label';
+    dayLabel.textContent = fmtDate(items[0].ts) + ' — ' + items.length + ' tâche'+(items.length>1?'s':'');
+    dayDiv.appendChild(dayLabel);
+    var list = document.createElement('div');
+    list.className = 'history-list';
+    items.forEach(function(h) {
+      var item = document.createElement('div');
+      item.className = 'history-item';
+      item.innerHTML =
+        '<div class="history-item-icon">'+h.taskIcon+'</div>' +
+        '<div class="history-item-info">' +
+          '<div class="history-item-name">'+h.taskName+'</div>' +
+          '<div class="history-item-meta">'+getRoomIcon(h.roomId)+' '+getRoomName(h.roomId)+'</div>' +
+        '</div>' +
+        '<div class="history-item-time">'+fmtTime(h.ts)+'</div>';
+      list.appendChild(item);
+    });
+    dayDiv.appendChild(list);
+    el.appendChild(dayDiv);
+  });
+}
+
+function buildChart() {
+  var card = document.createElement('div');
+  card.className = 'chart-card';
+  if(!history.length) return card;
+
+  var oldest = history[history.length-1].ts;
+  var newest = history[0].ts;
+  var spanDays = Math.max(1, Math.ceil((newest-oldest)/86400000));
+  var buckets = {}, labelFn, titleSuffix;
+
+  if(spanDays <= 14) {
+    for(var i=spanDays;i>=0;i--){
+      var d=new Date(); d.setDate(d.getDate()-i); d.setHours(0,0,0,0);
+      buckets[d.getTime()]=0;
+    }
+    history.forEach(function(h){
+      var d=new Date(h.ts); d.setHours(0,0,0,0); buckets[d.getTime()]=(buckets[d.getTime()]||0)+1;
+    });
+    labelFn = function(ts){ return new Date(Number(ts)).toLocaleDateString('fr-FR',{weekday:'short'}).slice(0,3); };
+    titleSuffix = spanDays+' derniers jours';
+  } else if(spanDays <= 90) {
+    var numWeeks = Math.ceil(spanDays/7);
+    for(var w=numWeeks;w>=0;w--){
+      var t=Date.now()-w*7*86400000;
+      var mon=new Date(t); mon.setHours(0,0,0,0); mon.setDate(mon.getDate()-mon.getDay()+1);
+      buckets[mon.getTime()]=0;
+    }
+    history.forEach(function(h){
+      var d=new Date(h.ts); d.setHours(0,0,0,0); d.setDate(d.getDate()-d.getDay()+1);
+      buckets[d.getTime()]=(buckets[d.getTime()]||0)+1;
+    });
+    labelFn = function(ts){ return new Date(Number(ts)).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}); };
+    titleSuffix = 'par semaine';
+  } else {
+    history.forEach(function(h){
+      var d=new Date(h.ts); var key=d.getFullYear()+'-'+d.getMonth();
+      buckets[key]=(buckets[key]||0)+1;
+    });
+    labelFn = function(k){ var p=k.split('-'); return new Date(+p[0],+p[1],1).toLocaleDateString('fr-FR',{month:'short'}); };
+    titleSuffix = 'par mois';
+  }
+
+  var keys = Object.keys(buckets);
+  var vals = keys.map(function(k){ return buckets[k]; });
+  var maxVal = Math.max.apply(null, vals.concat([1]));
+
+  card.innerHTML =
+    '<div class="chart-title">Tâches effectuées <span>'+titleSuffix+'</span></div>' +
+    '<div class="chart-wrap"><canvas id="activity-chart" class="chart"></canvas></div>';
+
+  requestAnimationFrame(function() {
+    var canvas = card.querySelector('#activity-chart');
+    if(!canvas) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = canvas.offsetWidth, H = canvas.offsetHeight || 150;
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    var pad = {top:10, right:10, bottom:32, left:30};
+    var cw = W-pad.left-pad.right, ch = H-pad.top-pad.bottom;
+    var n = keys.length;
+    var barW = Math.max(6, Math.floor(cw/n)-4);
+    var gap  = Math.max(2, Math.floor((cw-barW*n)/Math.max(n-1,1)));
+
+    // Grid
+    ctx.strokeStyle='#e4ddd0'; ctx.lineWidth=1;
+    for(var gi=0;gi<=3;gi++){
+      var gy=pad.top+ch-(gi/3)*ch;
+      ctx.beginPath(); ctx.moveTo(pad.left,gy); ctx.lineTo(pad.left+cw,gy); ctx.stroke();
+      if(gi>0){
+        var v=Math.round((gi/3)*maxVal);
+        ctx.fillStyle='#9c8e7a'; ctx.font='10px -apple-system,sans-serif'; ctx.textAlign='right';
+        ctx.fillText(v, pad.left-4, gy+3);
+      }
+    }
+
+    // Bars
+    keys.forEach(function(k,i) {
+      var v=vals[i];
+      var bh=v===0?2:Math.max(4,(v/maxVal)*ch);
+      var x=pad.left+i*(barW+gap);
+      var y=pad.top+ch-bh;
+      var intensity=v/maxVal;
+      ctx.fillStyle = intensity>0.66?'#7b5e3a':intensity>0.33?'#a07849':intensity>0?'#c9aa80':'#e4ddd0';
+      var r=Math.min(5,barW/2);
+      ctx.beginPath();
+      ctx.moveTo(x+r,y); ctx.lineTo(x+barW-r,y);
+      ctx.quadraticCurveTo(x+barW,y,x+barW,y+r);
+      ctx.lineTo(x+barW,y+bh); ctx.lineTo(x,y+bh); ctx.lineTo(x,y+r);
+      ctx.quadraticCurveTo(x,y,x+r,y);
+      ctx.fill();
+      var step=n>14?Math.ceil(n/7):1;
+      if(i%step===0||i===n-1){
+        ctx.fillStyle='#9c8e7a'; ctx.font='10px -apple-system,sans-serif'; ctx.textAlign='center';
+        ctx.fillText(labelFn(k), x+barW/2, H-pad.bottom+16);
+      }
+    });
+  });
+  return card;
+}
+
+// ─── Edit task modal ──────────────────────────────────────────────────────────
+function openEditModal(taskId) {
+  var task=findTask(taskId); if(!task) return;
+  editingTaskId=taskId; editingTaskIcon=task.icon;
+  var roomId=findTaskRoom(taskId);
+  document.getElementById('edit-icon-display').textContent=task.icon;
+  document.getElementById('edit-room-label').textContent=roomId?(getRoomIcon(roomId)+' '+getRoomName(roomId)):'';
+  document.getElementById('edit-name-input').value=task.name;
+  document.getElementById('edit-freq-input').value=String(task.freqDays);
+  renderIconPicker('edit-icon-picker',TASK_ICONS,function(ic){editingTaskIcon=ic;document.getElementById('edit-icon-display').textContent=ic;},task.icon);
+  openModal('modal-edit');
+}
+function saveEdit() {
+  var name=document.getElementById('edit-name-input').value.trim();
+  if(!name||!editingTaskId) return;
+  var freq=parseInt(document.getElementById('edit-freq-input').value);
+  var task=findTask(editingTaskId);
+  if(task){ task.name=name; task.icon=editingTaskIcon; task.freqDays=freq; }
+  save(); closeModal('modal-edit'); render();
+}
+function deleteTask() {
+  if(!editingTaskId) return;
+  showConfirm('modal-edit','Supprimer cette tâche ?', function(){
+    Object.entries(tasks).forEach(function(e){
+      var idx=e[1].findIndex(function(t){return t.id===editingTaskId;});
+      if(idx!==-1) e[1].splice(idx,1);
+    });
+    save(); closeModal('modal-edit'); render();
+  });
+}
+
+// ─── Edit room modal ──────────────────────────────────────────────────────────
+function openRoomEditModal(roomId) {
+  var room=rooms.find(function(r){return r.id===roomId;}); if(!room) return;
+  editingRoomId=roomId; editingRoomIcon=room.icon;
+  document.getElementById('edit-room-icon-display').textContent=room.icon;
+  document.getElementById('edit-room-name-input').value=room.name;
+  var count=(tasks[roomId]||[]).length;
+  document.getElementById('edit-room-task-count').textContent=count+' tâche'+(count!==1?'s':'');
+  renderIconPicker('edit-room-icon-picker',ROOM_ICONS,function(ic){editingRoomIcon=ic;document.getElementById('edit-room-icon-display').textContent=ic;},room.icon);
+  openModal('modal-edit-room');
+}
+function saveRoomEdit() {
+  var name=document.getElementById('edit-room-name-input').value.trim();
+  if(!name||!editingRoomId) return;
+  var room=rooms.find(function(r){return r.id===editingRoomId;});
+  if(room){ room.name=name; room.icon=editingRoomIcon; }
+  save(); closeModal('modal-edit-room'); render();
+}
+function deleteRoom() {
+  if(!editingRoomId) return;
+  var room=rooms.find(function(r){return r.id===editingRoomId;});
+  var count=(tasks[editingRoomId]||[]).length;
+  var msg=count>0?'Supprimer "'+room.name+'" et ses '+count+' tâche'+(count>1?'s':'')+' ?':'Supprimer la pièce "'+room.name+'" ?';
+  showConfirm('modal-edit-room', msg, function(){
+    rooms=rooms.filter(function(r){return r.id!==editingRoomId;});
+    delete tasks[editingRoomId];
+    if(activeRoom===editingRoomId) activeRoom=ALL_ROOM_ID;
+    save(); closeModal('modal-edit-room'); render();
+  });
+}
+
+// ─── Add task/room ────────────────────────────────────────────────────────────
+function openTaskModal() {
+  selectedTaskIcon=TASK_ICONS[0];
+  renderIconPicker('icon-picker',TASK_ICONS,function(ic){selectedTaskIcon=ic;});
+  document.getElementById('task-name-input').value='';
+  document.getElementById('task-freq-input').value='7';
+  openModal('modal-task');
+}
+function openRoomModal() {
+  selectedRoomIcon=ROOM_ICONS[0];
+  renderIconPicker('room-icon-picker',ROOM_ICONS,function(ic){selectedRoomIcon=ic;});
+  document.getElementById('room-name-input').value='';
+  openModal('modal-room');
+}
+function saveTask() {
+  var name=document.getElementById('task-name-input').value.trim(); if(!name) return;
+  var freq=parseInt(document.getElementById('task-freq-input').value);
+  var id='t'+Date.now();
+  var roomId=activeRoom===ALL_ROOM_ID?rooms[0]&&rooms[0].id:activeRoom; if(!roomId) return;
+  if(!tasks[roomId]) tasks[roomId]=[];
+  tasks[roomId].push({id:id, icon:selectedTaskIcon, name:name, freqDays:freq, lastDone:daysAgo(freq)});
+  save(); closeModal('modal-task'); render();
+}
+function saveRoom() {
+  var name=document.getElementById('room-name-input').value.trim(); if(!name) return;
+  var id='r'+Date.now();
+  rooms.push({id:id, name:name, icon:selectedRoomIcon}); tasks[id]=[]; activeRoom=id;
+  save(); closeModal('modal-room'); render();
+}
+
+// ─── Icon picker ──────────────────────────────────────────────────────────────
+function renderIconPicker(containerId, icons, onSelect, preselected) {
+  var el=document.getElementById(containerId); el.innerHTML='';
+  icons.forEach(function(ic,i) {
+    var isSelected=preselected?ic===preselected:i===0;
+    var btn=document.createElement('button');
+    btn.className='icon-option'+(isSelected?' selected':'');
+    btn.textContent=ic;
+    btn.onclick=function(){
+      el.querySelectorAll('.icon-option').forEach(function(b){b.classList.remove('selected');});
+      btn.classList.add('selected'); onSelect(ic);
+    };
+    el.appendChild(btn);
+  });
+}
+
+// ─── Modals ───────────────────────────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(function(el) {
+  el.addEventListener('click', function(e){ if(e.target===el) el.classList.remove('open'); });
+});
+
+function showConfirm(modalId, message, onConfirm) {
+  var modal=document.querySelector('#'+modalId+' .modal');
+  var existing=modal.querySelector('.inline-confirm'); if(existing) existing.remove();
+  var banner=document.createElement('div'); banner.className='inline-confirm';
+  banner.innerHTML='<span class="inline-confirm-msg">'+message+'</span><div class="inline-confirm-btns"><button class="inline-confirm-cancel">Annuler</button><button class="inline-confirm-ok">Supprimer</button></div>';
+  modal.appendChild(banner);
+  banner.querySelector('.inline-confirm-cancel').onclick=function(){ banner.remove(); };
+  banner.querySelector('.inline-confirm-ok').onclick=function(){ banner.remove(); onConfirm(); };
+  banner.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ─── Clock ────────────────────────────────────────────────────────────────────
+function updateClock() {
+  var now=new Date();
+  document.getElementById('clock').textContent=
+    String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock, 10000);
+setInterval(function(){ render(); }, 60000);
+
+render();
+</script>
+</body>
+</html>
