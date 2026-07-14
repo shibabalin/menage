@@ -874,7 +874,7 @@ function buildDefaultHistory() {
 // ─── State ────────────────────────────────────────────────────────────────────
 var rooms   = JSON.parse(localStorage.getItem('mg_rooms')   || 'null') || DEFAULT_ROOMS;
 var tasks   = JSON.parse(localStorage.getItem('mg_tasks')   || 'null') || DEFAULT_TASKS;
-var history = JSON.parse(localStorage.getItem('mg_history') || 'null') || buildDefaultHistory();
+var taskHistory = JSON.parse(localStorage.getItem('mg_history') || 'null') || buildDefaultHistory();
 var activeRoom      = ALL_ROOM_ID;
 var activeNav       = 'tasks';
 var selectedTaskIcon = TASK_ICONS[0];
@@ -887,7 +887,7 @@ var editingRoomIcon = ROOM_ICONS[0];
 function save() {
   localStorage.setItem('mg_rooms',   JSON.stringify(rooms));
   localStorage.setItem('mg_tasks',   JSON.stringify(tasks));
-  localStorage.setItem('mg_history', JSON.stringify(history));
+  localStorage.setItem('mg_history', JSON.stringify(taskHistory));
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -1105,8 +1105,8 @@ function markDone(taskId) {
     if(!t) return;
     t.lastDone = Date.now();
     t.doneNow  = true;
-    history.unshift({ taskId:taskId, taskName:t.name, taskIcon:t.icon, roomId:e[0], ts:Date.now() });
-    if(history.length > 500) history.pop();
+    taskHistory.unshift({ taskId:taskId, taskName:t.name, taskIcon:t.icon, roomId:e[0], ts:Date.now() });
+    if(taskHistory.length > 500) taskHistory.pop();
     setTimeout(function(){ t.doneNow=false; render(); }, 1000);
   });
   save(); render();
@@ -1118,10 +1118,10 @@ function renderSuivi() {
   el.innerHTML = '';
 
   var now = Date.now();
-  var total = history.length;
+  var total = taskHistory.length;
   var todayStart = new Date(); todayStart.setHours(0,0,0,0);
-  var todayCount = history.filter(function(h){ return h.ts>=todayStart.getTime(); }).length;
-  var week7 = history.filter(function(h){ return h.ts>=now-7*86400000; }).length;
+  var todayCount = taskHistory.filter(function(h){ return h.ts>=todayStart.getTime(); }).length;
+  var week7 = taskHistory.filter(function(h){ return h.ts>=now-7*86400000; }).length;
 
   // Stats
   var statsDiv = document.createElement('div');
@@ -1145,7 +1145,7 @@ function renderSuivi() {
   el.appendChild(lbl);
 
   var byDay = {};
-  history.forEach(function(h) {
+  taskHistory.forEach(function(h) {
     var k = dayKey(h.ts);
     if(!byDay[k]) byDay[k]=[];
     byDay[k].push(h);
@@ -1180,10 +1180,10 @@ function renderSuivi() {
 function buildChart() {
   var card = document.createElement('div');
   card.className = 'chart-card';
-  if(!history.length) return card;
+  if(!taskHistory.length) return card;
 
-  var oldest = history[history.length-1].ts;
-  var newest = history[0].ts;
+  var oldest = taskHistory[taskHistory.length-1].ts;
+  var newest = taskHistory[0].ts;
   var spanDays = Math.max(1, Math.ceil((newest-oldest)/86400000));
   var buckets = {}, labelFn, titleSuffix;
 
@@ -1192,7 +1192,7 @@ function buildChart() {
       var d=new Date(); d.setDate(d.getDate()-i); d.setHours(0,0,0,0);
       buckets[d.getTime()]=0;
     }
-    history.forEach(function(h){
+    taskHistory.forEach(function(h){
       var d=new Date(h.ts); d.setHours(0,0,0,0); buckets[d.getTime()]=(buckets[d.getTime()]||0)+1;
     });
     labelFn = function(ts){ return new Date(Number(ts)).toLocaleDateString('fr-FR',{weekday:'short'}).slice(0,3); };
@@ -1204,14 +1204,14 @@ function buildChart() {
       var mon=new Date(t); mon.setHours(0,0,0,0); mon.setDate(mon.getDate()-mon.getDay()+1);
       buckets[mon.getTime()]=0;
     }
-    history.forEach(function(h){
+    taskHistory.forEach(function(h){
       var d=new Date(h.ts); d.setHours(0,0,0,0); d.setDate(d.getDate()-d.getDay()+1);
       buckets[d.getTime()]=(buckets[d.getTime()]||0)+1;
     });
     labelFn = function(ts){ return new Date(Number(ts)).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}); };
     titleSuffix = 'par semaine';
   } else {
-    history.forEach(function(h){
+    taskHistory.forEach(function(h){
       var d=new Date(h.ts); var key=d.getFullYear()+'-'+d.getMonth();
       buckets[key]=(buckets[key]||0)+1;
     });
