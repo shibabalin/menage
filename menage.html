@@ -674,7 +674,7 @@ canvas.chart { width: 100% !important; height: 100% !important; }
 
 <header>
   <div class="header-top">
-    <div class="header-title">🏠 Ménage <span style="font-size:0.6rem;color:var(--muted);font-weight:400;">v5</span></div>
+    <div class="header-title">🏠 Ménage <span style="font-size:0.6rem;color:var(--muted);font-weight:400;">v6</span></div>
     <div class="header-clock" id="clock"></div>
   </div>
   <div class="header-summary" id="summary-text">Chargement…</div>
@@ -1071,8 +1071,8 @@ function makeCard(task, roomId, showRoom) {
     '<button class="check-btn" title="Marquer comme fait">✓</button>' +
     '<div class="progress-bar"><div class="progress-fill" style="transform:scaleX('+p+');background:'+color+'"></div></div>';
 
-  card.addEventListener('click', function(){ openEditModal(task.id); });
-  card.querySelector('.check-btn').addEventListener('click', function(e){ e.stopPropagation(); markDone(task.id); });
+  card.onclick = function(){ openEditModal(task.id); };
+  card.querySelector('.check-btn').onclick = function(e){ e.stopPropagation(); markDone(task.id); };
   return card;
 }
 
@@ -1378,7 +1378,7 @@ function renderIconPicker(containerId, icons, onSelect, preselected) {
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 document.querySelectorAll('.modal-overlay').forEach(function(el) {
-  el.addEventListener('click', function(e){ if(e.target===el) el.classList.remove('open'); });
+  el.onclick = function(e){ if(e.target===el) el.classList.remove('open'); };
 });
 
 function showConfirm(modalId, message, onConfirm) {
